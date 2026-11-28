@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Builds | Borderlands 4 Hub</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <link rel="stylesheet" href="CSS/builds.css">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <h1>Borderlands 4 Vault Hunter Hub</h1>
+
+        <nav class="navbar" aria-label="Main navigation">
+            <button class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false"
+                aria-controls="nav-links">
+                ☰
+            </button>
+
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="weapons.html">Weapons</a>
+                <a href="vault-hunters.html">Vault Hunters</a>
+                <a href="builds.html">Builds</a>
+                <a href="login.html">Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="builds-container">
+
+        <section class="builds-intro">
+            <h2>My Builds</h2>
+            <p>
+                View and manage your own Vault Hunter builds.
+                Edit or delete your existing builds.
+            </p>
+        </section>
+
+        <!-- MY SAVED BUILDS -->
+        <section class="saved-builds-section">
+            <h2>Your Saved Builds</h2>
+            <p>View your custom Vault Hunter builds saved to the database.</p>
+
+            <div id="saved-builds-list" class="builds-grid">
+                <p>Loading saved builds...</p>
+            </div>
+        </section>
+
+        <!-- CREATE YOUR OWN BUILD -->
+        <section class="create-build-section">
+            <h2>Create Your Own Build</h2>
+            <p>
+                Design your own Vault Hunter build.
+                Choose your character, weapon, and playstyle,
+                then save your build to the database.
+            </p>
+
+            <a href="create-build.html" class="create-build-button">
+                Create New Build
+            </a>
+        </section>
+
+    </main>
+
+    <script>
+        const menuToggle = document.querySelector(".menu-toggle");
+        const navLinks = document.querySelector(".nav-links");
+
+        menuToggle.addEventListener("click", function () {
+            const isOpen = navLinks.classList.toggle("open");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+    </script>
+
+    <!-- User authentication -->
+    <script src="JS/auth.js"></script>
+
+    <!-- My builds -->
+    <script src="JS/my-builds.js"></script>
+
+</body>
+
+</html>

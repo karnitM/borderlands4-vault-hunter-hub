@@ -10,18 +10,45 @@ const hunterImages = {
     Loveless: "Images/hunters/loveless.png"
 };
 
+// Retrieve the current logged-in user
+async function getCurrentUser() {
+    const response = await fetch("/api/session", {
+        credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+        throw new Error("Could not check login session");
+    }
+
+    const session = await response.json();
+
+    if (!session.loggedIn) {
+        return null;
+    }
+
+    return session.user;
+}
+
 // Retrieve saved builds from MySQL
 async function loadBuilds() {
     const buildsContainer = document.getElementById("saved-builds-list");
 
-    try {
-        const response = await fetch("/api/builds");
+    if (!buildsContainer) {
+        return;
+    }
 
-        if (!response.ok) {
+    try {
+        // Check the login session and retrieve builds
+        const [currentUser, buildsResponse] = await Promise.all([
+            getCurrentUser(),
+            fetch("/api/builds")
+        ]);
+
+        if (!buildsResponse.ok) {
             throw new Error("Could not retrieve saved builds");
         }
 
-        const builds = await response.json();
+        const builds = await buildsResponse.json();
 
         buildsContainer.replaceChildren();
 
@@ -59,77 +86,87 @@ async function loadBuilds() {
             const description = document.createElement("p");
             description.textContent = build.description;
 
-            // Buttons container
-            const actions = document.createElement("div");
-            actions.className = "build-actions";
-
-            // EDIT BUILD BUTTON
-            const editButton = document.createElement("button");
-            editButton.type = "button";
-            editButton.className = "edit-build-button";
-            editButton.textContent = "Edit Build";
-
-            editButton.addEventListener("click", function() {
-                window.location.href = "edit-build.html?id=" + build.id;
-            });
-
-            // DELETE BUILD BUTTON
-            const deleteButton = document.createElement("button");
-            deleteButton.type = "button";
-            deleteButton.className = "delete-build-button";
-            deleteButton.textContent = "Delete Build";
-
-            deleteButton.addEventListener("click", async function() {
-                const confirmed = confirm(
-                    "Are you sure you want to delete '" +
-                    build.build_name + "'?"
-                );
-
-                if (!confirmed) {
-                    return;
-                }
-
-                try {
-                    deleteButton.disabled = true;
-
-                    const response = await fetch(
-                        "/api/builds/" + build.id,
-                        {
-                            method: "DELETE"
-                        }
-                    );
-
-                    if (!response.ok) {
-                        throw new Error("Failed to delete build");
-                    }
-
-                    alert("Build deleted successfully!");
-
-                    // Refresh builds from MySQL
-                    await loadBuilds();
-
-                } catch (error) {
-                    console.error("Error deleting build:", error);
-
-                    alert(
-                        "Could not delete build. Please try again."
-                    );
-
-                    deleteButton.disabled = false;
-                }
-            });
-
-            // Add buttons to container
-            actions.appendChild(editButton);
-            actions.appendChild(deleteButton);
-
             // Add content to build card
             card.appendChild(image);
             card.appendChild(name);
             card.appendChild(hunter);
             card.appendChild(weapon);
             card.appendChild(description);
-            card.appendChild(actions);
+
+            // Check whether the logged-in user owns this build
+            const isOwner =
+                currentUser !== null &&
+                build.user_id !== null &&
+                Number(build.user_id) === Number(currentUser.id);
+
+            // Only owners can see Edit and Delete buttons
+            if (isOwner) {
+                const actions = document.createElement("div");
+                actions.className = "build-actions";
+
+                // EDIT BUILD BUTTON
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "edit-build-button";
+                editButton.textContent = "Edit Build";
+
+                editButton.addEventListener("click", function() {
+                    window.location.href = "edit-build.html?id=" + build.id;
+                });
+
+                // DELETE BUILD BUTTON
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "delete-build-button";
+                deleteButton.textContent = "Delete Build";
+
+                deleteButton.addEventListener("click", async function() {
+                    const confirmed = confirm(
+                        "Are you sure you want to delete '" +
+                        build.build_name + "'?"
+                    );
+
+                    if (!confirmed) {
+                        return;
+                    }
+
+                    try {
+                        deleteButton.disabled = true;
+
+                        const response = await fetch(
+                            "/api/builds/" + build.id,
+                            {
+                                method: "DELETE",
+                                credentials: "same-origin"
+                            }
+                        );
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(
+                                result.error || "Failed to delete build"
+                            );
+                        }
+
+                        alert("Build deleted successfully!");
+
+                        // Refresh builds from MySQL
+                        await loadBuilds();
+
+                    } catch (error) {
+                        console.error("Error deleting build:", error);
+
+                        alert(error.message);
+
+                        deleteButton.disabled = false;
+                    }
+                });
+
+                actions.appendChild(editButton);
+                actions.appendChild(deleteButton);
+                card.appendChild(actions);
+            }
 
             // Display build card
             buildsContainer.appendChild(card);

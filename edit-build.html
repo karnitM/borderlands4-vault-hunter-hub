@@ -16,8 +16,13 @@
     <header class="site-header">
         <h1>Borderlands 4 Vault Hunter Hub</h1>
 
-        <nav class="navbar">
-            <div class="nav-links">
+        <nav class="navbar" aria-label="Main navigation">
+            <button class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false"
+                aria-controls="nav-links">
+                ☰
+            </button>
+
+            <div class="nav-links" id="nav-links">
                 <a href="index.html">Home</a>
                 <a href="weapons.html">Weapons</a>
                 <a href="vault-hunters.html">Vault Hunters</a>
@@ -74,6 +79,19 @@
     </main>
 
     <script src="JS/edit-build.js"></script>
+
+    <script>
+        const menuToggle = document.querySelector(".menu-toggle");
+        const navLinks = document.querySelector(".nav-links");
+
+        menuToggle.addEventListener("click", function () {
+            const isOpen = navLinks.classList.toggle("open");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+    </script>
+
+    <!-- User authentication -->
+    <script src="JS/auth.js"></script>
 
 </body>
 </html>

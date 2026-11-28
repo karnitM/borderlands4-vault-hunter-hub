@@ -135,12 +135,30 @@ function getBuilds(callback) {
 
     const sql = `
         SELECT id, build_name, vault_hunter,
-               main_weapon, description, created_at
+               main_weapon, description, created_at, user_id
         FROM builds
         ORDER BY created_at DESC, id DESC
     `;
 
     connection.query(sql, function(error, results) {
+        connection.end();
+        callback(error, results);
+    });
+}
+
+// Get builds belonging to the logged-in user
+function getMyBuilds(userId, callback) {
+    const connection = mysql.createConnection(dbConfig);
+
+    const sql = `
+        SELECT id, build_name, vault_hunter,
+               main_weapon, description, created_at, user_id
+        FROM builds
+        WHERE user_id = ?
+        ORDER BY created_at DESC, id DESC
+    `;
+
+    connection.query(sql, [userId], function(error, results) {
         connection.end();
         callback(error, results);
     });
@@ -152,15 +170,16 @@ function createBuild(build, callback) {
 
     const sql = `
         INSERT INTO builds
-        (build_name, vault_hunter, main_weapon, description)
-        VALUES (?, ?, ?, ?)
+        (build_name, vault_hunter, main_weapon, description, user_id)
+        VALUES (?, ?, ?, ?, ?)
     `;
 
     const values = [
         build.build_name,
         build.vault_hunter,
         build.main_weapon,
-        build.description
+        build.description,
+        build.user_id
     ];
 
     connection.query(sql, values, function(error, result) {
@@ -169,8 +188,8 @@ function createBuild(build, callback) {
     });
 }
 
-// Update an existing Vault Hunter build
-function updateBuild(id, build, callback) {
+// Update a Vault Hunter build owned by the logged-in user
+function updateBuild(id, userId, build, callback) {
     const connection = mysql.createConnection(dbConfig);
 
     const sql = `
@@ -179,7 +198,7 @@ function updateBuild(id, build, callback) {
             vault_hunter = ?,
             main_weapon = ?,
             description = ?
-        WHERE id = ?
+        WHERE id = ? AND user_id = ?
     `;
 
     const values = [
@@ -187,7 +206,8 @@ function updateBuild(id, build, callback) {
         build.vault_hunter,
         build.main_weapon,
         build.description,
-        id
+        id,
+        userId
     ];
 
     connection.query(sql, values, function(error, result) {
@@ -196,13 +216,13 @@ function updateBuild(id, build, callback) {
     });
 }
 
-// Delete a Vault Hunter build
-function deleteBuild(id, callback) {
+// Delete a Vault Hunter build owned by the logged-in user
+function deleteBuild(id, userId, callback) {
     const connection = mysql.createConnection(dbConfig);
 
-    const sql = "DELETE FROM builds WHERE id = ?";
+    const sql = "DELETE FROM builds WHERE id = ? AND user_id = ?";
 
-    connection.query(sql, [id], function(error, result) {
+    connection.query(sql, [id, userId], function(error, result) {
         connection.end();
         callback(error, result);
     });
@@ -235,6 +255,7 @@ module.exports = {
     updateWeapon,
     deleteWeapon,
     getBuilds,
+    getMyBuilds,
     createBuild,
     updateBuild,
     deleteBuild

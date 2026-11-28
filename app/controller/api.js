@@ -168,7 +168,6 @@ router.delete("/weapons/:id", function (req, res) {
     });
 });
 
-
 /* VAULT HUNTER BUILDS API */
 
 // Validate build information
@@ -217,8 +216,37 @@ router.get("/builds", function (req, res) {
     });
 });
 
+// GET - Retrieve builds belonging to the logged-in user
+router.get("/my-builds", function (req, res) {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            error: "You must be logged in to view your builds."
+        });
+    }
+
+    res.set("Cache-Control", "no-store");
+
+    database.getMyBuilds(req.session.userId, function (error, builds) {
+        if (error) {
+            console.error("Error retrieving my builds:", error.message);
+
+            return res.status(500).json({
+                error: "Could not retrieve your builds"
+            });
+        }
+
+        res.json(builds);
+    });
+});
+
 // POST - Save a new build
 router.post("/builds", function (req, res) {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            error: "You must be logged in to create a build."
+        });
+    }
+
     const build = req.body;
 
     if (!isValidBuild(build)) {
@@ -227,7 +255,16 @@ router.post("/builds", function (req, res) {
         });
     }
 
-    database.createBuild(build, function (error, result) {
+    // Assign ownership from the logged-in session
+    const newBuild = {
+        build_name: build.build_name,
+        vault_hunter: build.vault_hunter,
+        main_weapon: build.main_weapon,
+        description: build.description,
+        user_id: req.session.userId
+    };
+
+    database.createBuild(newBuild, function (error, result) {
         if (error) {
             console.error("Error creating build:", error.message);
 
@@ -243,8 +280,14 @@ router.post("/builds", function (req, res) {
     });
 });
 
-// PUT - Update an existing build
+// PUT - Update a build owned by the logged-in user
 router.put("/builds/:id", function (req, res) {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            error: "You must be logged in to edit a build."
+        });
+    }
+
     const id = Number(req.params.id);
     const build = req.body;
 
@@ -260,7 +303,7 @@ router.put("/builds/:id", function (req, res) {
         });
     }
 
-    database.updateBuild(id, build, function (error, result) {
+    database.updateBuild(id, req.session.userId, build, function (error, result) {
         if (error) {
             console.error("Error updating build:", error.message);
 
@@ -271,7 +314,7 @@ router.put("/builds/:id", function (req, res) {
 
         if (result.affectedRows === 0) {
             return res.status(404).json({
-                error: "Build not found"
+                error: "Build not found or you do not own this build."
             });
         }
 
@@ -282,8 +325,14 @@ router.put("/builds/:id", function (req, res) {
     });
 });
 
-// DELETE - Remove an existing build
+// DELETE - Remove a build owned by the logged-in user
 router.delete("/builds/:id", function (req, res) {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            error: "You must be logged in to delete a build."
+        });
+    }
+
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id <= 0) {
@@ -292,7 +341,7 @@ router.delete("/builds/:id", function (req, res) {
         });
     }
 
-    database.deleteBuild(id, function (error, result) {
+    database.deleteBuild(id, req.session.userId, function (error, result) {
         if (error) {
             console.error("Error deleting build:", error.message);
 
@@ -303,7 +352,7 @@ router.delete("/builds/:id", function (req, res) {
 
         if (result.affectedRows === 0) {
             return res.status(404).json({
-                error: "Build not found"
+                error: "Build not found or you do not own this build."
             });
         }
 
@@ -405,6 +454,7 @@ router.post("/login", function (req, res) {
     database.getUserByEmail(cleanEmail, async function (error, user) {
         if (error) {
             console.error("Login database error:", error.message);
+
             return res.status(500).json({
                 error: "Could not log in. Please try again."
             });
@@ -431,6 +481,7 @@ router.post("/login", function (req, res) {
             req.session.regenerate(function (sessionError) {
                 if (sessionError) {
                     console.error("Session error:", sessionError.message);
+
                     return res.status(500).json({
                         error: "Could not start login session."
                     });
@@ -442,6 +493,7 @@ router.post("/login", function (req, res) {
                 req.session.save(function (saveError) {
                     if (saveError) {
                         console.error("Session save error:", saveError.message);
+
                         return res.status(500).json({
                             error: "Could not save login session."
                         });
@@ -460,6 +512,7 @@ router.post("/login", function (req, res) {
 
         } catch (compareError) {
             console.error("Password verification error:", compareError.message);
+
             res.status(500).json({
                 error: "Could not log in. Please try again."
             });
@@ -472,6 +525,7 @@ router.post("/logout", function (req, res) {
     req.session.destroy(function (error) {
         if (error) {
             console.error("Logout error:", error.message);
+
             return res.status(500).json({
                 error: "Could not log out."
             });
