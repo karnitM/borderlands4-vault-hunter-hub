@@ -38,21 +38,16 @@
             <h2>Borderlands 4 Weapons</h2>
 
             <p>
-                Browse weapons, search by name, or filter by
-                weapon type and rarity.
+                Browse weapons, search by name, manufacturer or source,
+                and filter by type, rarity, manufacturer and element.
             </p>
 
             <div class="search-filters">
 
-                <input
-                    type="text"
-                    id="weapon-search"
-                    placeholder="Search weapons..."
-                    aria-label="Search weapons by name"
-                >
+                <input type="text" id="weapon-search" placeholder="Search weapons..."
+                    aria-label="Search weapons by name, manufacturer or source">
 
-                <select id="weapon-type-filter"
-                        aria-label="Filter by weapon type">
+                <select id="weapon-type-filter" aria-label="Filter by weapon type">
                     <option value="all">All Types</option>
                     <option value="pistol">Pistol</option>
                     <option value="assault rifle">Assault Rifle</option>
@@ -62,14 +57,27 @@
                     <option value="heavy weapon">Heavy Weapon</option>
                 </select>
 
-                <select id="weapon-rarity-filter"
-                        aria-label="Filter by rarity">
+                <select id="weapon-rarity-filter" aria-label="Filter by rarity">
                     <option value="all">All Rarities</option>
                     <option value="common">Common</option>
                     <option value="uncommon">Uncommon</option>
                     <option value="rare">Rare</option>
                     <option value="epic">Epic</option>
                     <option value="legendary">Legendary</option>
+                </select>
+
+                <select id="weapon-manufacturer-filter" aria-label="Filter by manufacturer">
+                    <option value="all">All Manufacturers</option>
+                </select>
+
+                <select id="weapon-element-filter" aria-label="Filter by element">
+                    <option value="all">All Elements</option>
+                </select>
+
+                <select id="weapon-sort" aria-label="Sort weapons">
+                    <option value="default">Default Order</option>
+                    <option value="az">Name A-Z</option>
+                    <option value="za">Name Z-A</option>
                 </select>
 
                 <button type="button" id="reset-filters">
@@ -82,6 +90,10 @@
         <section class="weapon-list">
 
             <h2>All Weapons</h2>
+
+            <p id="weapon-count" aria-live="polite">
+                Loading weapons...
+            </p>
 
             <table class="weapons-table">
                 <thead>
@@ -97,73 +109,7 @@
                 </thead>
 
                 <tbody>
-
-                    <tr>
-                        <td>
-                            <a href="weapon-details.html?id=paperclip">
-                                <img
-                                    src="Images/paperclip.avif"
-                                    alt="Paperclip pistol"
-                                    class="weapon-image"
-                                >
-                            </a>
-                        </td>
-                        <td>
-                            <a href="weapon-details.html?id=paperclip">
-                                Paperclip
-                            </a>
-                        </td>
-                        <td>Pistol</td>
-                        <td>Tediore</td>
-                        <td class="epic">Epic</td>
-                        <td>Kinetic</td>
-                        <td>Quest reward</td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <a href="weapon-details.html?id=zipper">
-                                <img
-                                    src="Images/zipper.avif"
-                                    alt="Zipper pistol"
-                                    class="weapon-image"
-                                >
-                            </a>
-                        </td>
-                        <td>
-                            <a href="weapon-details.html?id=zipper">
-                                Zipper
-                            </a>
-                        </td>
-                        <td>Pistol</td>
-                        <td>Daedalus</td>
-                        <td class="legendary">Legendary</td>
-                        <td>Kinetic</td>
-                        <td>Leader Willem</td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <a href="weapon-details.html?id=bonnie-and-clyde">
-                                <img
-                                    src="Images/bonnie-and-clyde.avif"
-                                    alt="Bonnie and Clyde assault rifle"
-                                    class="weapon-image"
-                                >
-                            </a>
-                        </td>
-                        <td>
-                            <a href="weapon-details.html?id=bonnie-and-clyde">
-                                Bonnie and Clyde
-                            </a>
-                        </td>
-                        <td>Assault Rifle</td>
-                        <td>Jakobs</td>
-                        <td class="legendary">Legendary</td>
-                        <td>Kinetic</td>
-                        <td>Directive-0</td>
-                    </tr>
-
+                    <!-- Weapons are loaded from the database -->
                 </tbody>
             </table>
 
@@ -191,4 +137,5 @@
     <script src="JS/weapons.js"></script>
 
 </body>
+
 </html>
