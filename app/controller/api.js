@@ -4,6 +4,13 @@ const bcrypt = require("bcrypt");
 
 const router = express.Router();
 
+// Restrict changes to the weapon catalogue
+function restrictWeaponManagement(req, res, next) {
+    return res.status(403).json({
+        error: "Weapon catalogue modifications are not permitted."
+    });
+}
+
 // Validate weapon information
 function isValidWeapon(weapon) {
     if (!weapon || typeof weapon !== "object" || Array.isArray(weapon)) {
@@ -41,21 +48,6 @@ function isValidWeapon(weapon) {
     return true;
 }
 
-// GET - Retrieve all users
-router.get("/users", function (req, res) {
-    database.getUsers(function (error, users) {
-        if (error) {
-            console.error("Error retrieving users:", error.message);
-
-            return res.status(500).json({
-                error: "Could not retrieve users"
-            });
-        }
-
-        res.json(users);
-    });
-});
-
 // GET - Retrieve all weapons
 router.get("/weapons", function (req, res) {
     database.getWeapons(function (error, weapons) {
@@ -72,7 +64,7 @@ router.get("/weapons", function (req, res) {
 });
 
 // POST - Add a new weapon
-router.post("/weapons", function (req, res) {
+router.post("/weapons", restrictWeaponManagement, function (req, res) {
     const weapon = req.body;
 
     if (!isValidWeapon(weapon)) {
@@ -98,7 +90,7 @@ router.post("/weapons", function (req, res) {
 });
 
 // PUT - Update an existing weapon
-router.put("/weapons/:id", function (req, res) {
+router.put("/weapons/:id", restrictWeaponManagement, function (req, res) {
     const id = Number(req.params.id);
     const weapon = req.body;
 
@@ -137,7 +129,7 @@ router.put("/weapons/:id", function (req, res) {
 });
 
 // DELETE - Remove an existing weapon
-router.delete("/weapons/:id", function (req, res) {
+router.delete("/weapons/:id", restrictWeaponManagement, function (req, res) {
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id <= 0) {
