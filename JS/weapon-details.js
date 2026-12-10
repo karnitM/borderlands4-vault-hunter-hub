@@ -9,7 +9,7 @@ function getList(value) {
         return ["Not available"];
     }
 
-    return value.split(";").map(function(item) {
+    return value.split(";").map(function (item) {
         return item.trim();
     }).filter(Boolean);
 }
@@ -20,13 +20,38 @@ function displayList(elementId, items) {
 
     const list = document.createElement("ul");
 
-    items.forEach(function(item) {
+    items.forEach(function (item) {
         const listItem = document.createElement("li");
         listItem.textContent = item;
         list.appendChild(listItem);
     });
 
     container.appendChild(list);
+}
+
+// Display all available weapon elements
+function displayElements(container, value) {
+    container.replaceChildren();
+
+    const elements = String(value || "").split(",").map(function (element) {
+        return element.trim();
+    }).filter(Boolean);
+
+    if (elements.length === 0) {
+        container.textContent = "Not available";
+        return;
+    }
+
+    elements.forEach(function (element) {
+        const image = document.createElement("img");
+
+        image.src = "Images/elements/" + element.toLowerCase() + ".svg";
+        image.alt = element;
+        image.title = element;
+        image.className = "element-icon";
+
+        container.appendChild(image);
+    });
 }
 
 function displayWeapon(weapon) {
@@ -43,7 +68,7 @@ function displayWeapon(weapon) {
 
     const weaponImage = document.getElementById("weapon-image");
 
-    weaponImage.onerror = function() {
+    weaponImage.onerror = function () {
         weaponImage.hidden = true;
     };
 
@@ -54,7 +79,7 @@ function displayWeapon(weapon) {
     document.getElementById("weapon-type").textContent = getValue(weapon.weapon_type);
     document.getElementById("weapon-manufacturer").textContent = getValue(weapon.manufacturer);
     document.getElementById("weapon-rarity").textContent = getValue(weapon.rarity);
-    document.getElementById("weapon-element").textContent = getValue(weapon.element);
+    displayElements(document.getElementById("weapon-element"), weapon.element);
 
     document.getElementById("weapon-ability").textContent = getValue(weapon.ability);
 
@@ -101,7 +126,7 @@ async function loadWeaponDetails() {
         const databaseWeapons = await response.json();
 
         // Find the requested weapon using its database ID or original name link
-        const databaseWeapon = databaseWeapons.find(function(weapon) {
+        const databaseWeapon = databaseWeapons.find(function (weapon) {
             return String(weapon.id) === weaponId ||
                 weapon.name.toLowerCase().replace(/\s+/g, "-") === weaponId;
         });

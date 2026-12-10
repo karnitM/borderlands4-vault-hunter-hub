@@ -1,8 +1,32 @@
-
 .weapon-list {
+    display: block;
+    width: 95%;
     margin: 30px auto;
-    max-width: 1100px;
+    max-width: 1500px;
     overflow-x: auto;
+}
+
+.weapon-list h2 {
+    margin-bottom: 10px;
+}
+
+#weapon-count {
+    margin-bottom: 20px;
+    color: #ccc;
+}
+
+.search-area {
+    width: 95%;
+    max-width: 1500px;
+    margin: 30px auto;
+    box-sizing: border-box;
+}
+
+.search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
 }
 
 .weapons-table {
@@ -51,10 +75,10 @@
     color: #3399ff;
 }
 
-/* Keep weapon images small */
-.weapons-table img {
-    width: 80px;
-    height: 50px;
+/* Weapon image size */
+.weapons-table .weapon-image {
+    width: 130px;
+    height: 65px;
     object-fit: contain;
     display: block;
 }
@@ -90,4 +114,25 @@
         padding: 10px;
         font-size: 14px;
     }
+
+    .weapons-table .weapon-image {
+        width: 90px;
+        height: 50px;
+    }
+}
+
+/* Weapon element icons */
+.weapons-table td .element-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: inline-block;
+    margin: 3px;
+    vertical-align: middle;
+}
+
+/* Keep elemental icons on the same line */
+.weapons-table td:nth-child(6) {
+    white-space: nowrap;
+    text-align: center;
 }

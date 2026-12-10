@@ -13,10 +13,37 @@ const tableBody = document.querySelector(".weapons-table tbody");
 let weaponRows = [];
 let weaponsLoaded = false;
 
+// Convert weapon elements into an array
+function getElements(value) {
+    return String(value || "").split(",").map(function (element) {
+        return element.trim();
+    }).filter(Boolean);
+}
+
+// Create an icon for each weapon element
+function displayElements(container, value) {
+    const elements = getElements(value);
+
+    elements.forEach(function (element) {
+        const image = document.createElement("img");
+
+        image.src = "Images/elements/" + element.toLowerCase() + ".svg";
+        image.alt = element;
+        image.title = element;
+        image.className = "element-icon";
+
+        container.appendChild(image);
+    });
+}
+
 // Populate filter options using information from the database
 function populateFilter(filter, weapons, field) {
-    const values = weapons.map(function (weapon) {
-        return String(weapon[field] || "").trim();
+    const values = weapons.flatMap(function (weapon) {
+        if (field === "element") {
+            return getElements(weapon[field]);
+        }
+
+        return [String(weapon[field] || "").trim()];
     });
 
     const uniqueValues = [...new Set(values.filter(Boolean))];
@@ -81,7 +108,8 @@ async function loadWeapons() {
             rarityCell.className = String(weapon.rarity || "").toLowerCase().trim();
 
             const elementCell = document.createElement("td");
-            elementCell.textContent = weapon.element;
+            elementCell.dataset.elements = weapon.element || "";
+            displayElements(elementCell, weapon.element);
 
             const sourceCell = document.createElement("td");
             sourceCell.textContent = weapon.source;
@@ -136,7 +164,9 @@ function filterWeapons() {
         const weaponType = row.cells[2].textContent.toLowerCase().trim();
         const weaponManufacturer = row.cells[3].textContent.toLowerCase().trim();
         const weaponRarity = row.cells[4].textContent.toLowerCase().trim();
-        const weaponElement = row.cells[5].textContent.toLowerCase().trim();
+        const weaponElements = getElements(row.cells[5].dataset.elements).map(function (element) {
+            return element.toLowerCase();
+        });
         const weaponSource = row.cells[6].textContent.toLowerCase().trim();
 
         const matchesSearch =
@@ -155,7 +185,8 @@ function filterWeapons() {
             weaponManufacturer === selectedManufacturer;
 
         const matchesElement =
-            selectedElement === "all" || weaponElement === selectedElement;
+            selectedElement === "all" ||
+            weaponElements.includes(selectedElement);
 
         const isVisible =
             matchesSearch &&
