@@ -37,7 +37,7 @@
 
 .weapons-table th,
 .weapons-table td {
-    padding: 15px;
+    padding: 10px 15px;
     text-align: left;
     border-bottom: 1px solid #444;
     vertical-align: middle;
@@ -132,7 +132,37 @@
 }
 
 /* Keep elemental icons on the same line */
+.weapons-table th:nth-child(6),
 .weapons-table td:nth-child(6) {
     white-space: nowrap;
     text-align: center;
+}
+
+/* Balance weapon table columns */
+.weapons-table th:nth-child(1) {
+    width: 14%;
+}
+
+.weapons-table th:nth-child(2) {
+    width: 17%;
+}
+
+.weapons-table th:nth-child(3) {
+    width: 12%;
+}
+
+.weapons-table th:nth-child(4) {
+    width: 12%;
+}
+
+.weapons-table th:nth-child(5) {
+    width: 10%;
+}
+
+.weapons-table th:nth-child(6) {
+    width: 17%;
+}
+
+.weapons-table th:nth-child(7) {
+    width: 18%;
 }
